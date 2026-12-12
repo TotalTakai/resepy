@@ -1,0 +1,9 @@
+# Minimal Supabase CLI config. `supabase link --project-ref qyupqwshcifidypmflog` then `supabase db push`.
+project_id = "resepy"
+
+[auth]
+site_url = "resepy://"
+additional_redirect_urls = ["resepy://auth/callback", "exp://**"]
+
+[functions.delete-account]
+verify_jwt = false # the function checks the user's token itself
