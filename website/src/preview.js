@@ -71,7 +71,7 @@ export function recipePage(data, code, env, { hasPhoto }) {
   }</div>
   <div lang="${esc(lang)}" dir="${dir}">
     <h1>${esc(data.title)}</h1>
-    ${data.author ? `<p class="by" dir="auto">by ${esc(data.author)}${data.username ? ` <span dir="ltr">@${esc(data.username)}</span>` : ''}</p>` : ''}
+    ${data.author ? `<p class="by"><span dir="auto">by ${esc(data.author)}</span>${data.username ? `<span class="handle" dir="ltr">@${esc(data.username)}</span>` : ''}</p>` : ''}
     ${facts.length ? `<div class="facts" dir="ltr">${facts.map((f) => `<span>${esc(f)}</span>`).join('')}</div>` : ''}
     ${
       shown.length

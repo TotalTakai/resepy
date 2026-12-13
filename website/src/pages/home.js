@@ -19,8 +19,9 @@ const feature = (ic, title, text, plus = false) => `
     ${plus ? '<span class="pill pill-plus">Resepy Plus</span>' : ''}
   </article>`;
 
-const card = (ph, title, meta, symbol = 'resepy-symbol-white.svg') => `
-  <div class="card"><div class="ph ${ph}"><img src="/img/${symbol}" alt=""></div><div class="t">${title}<span class="m">${meta}</span></div></div>`;
+// Food photos live in public/img/food/ (free-licensed, see public/img/food/CREDITS.md).
+const card = (photo, title, meta) => `
+  <div class="card"><div class="ph"><img src="/img/food/${photo}-sm.jpg" alt="" width="320" height="256"></div><div class="t">${title}<span class="m">${meta}</span></div></div>`;
 
 export const home = () =>
   page({
@@ -44,14 +45,13 @@ export const home = () =>
         <div class="bar"><img src="/img/resepy-wordmark.svg" alt=""><span></span></div>
         <div class="search">Search recipes, ingredients, tags</div>
         <div class="grid">
-          ${card('ph-1', 'Shakshuka', '25 min · Easy')}
-          ${card('ph-3', 'Herby green rice', '35 min · Easy')}
-          ${card('ph-2', 'Lemon cake', '1 h · Medium')}
-          ${card('ph-4', 'Grandma\'s soup', '2 h · Easy', 'resepy-symbol.svg')}
-          ${card('ph-3', 'Tabbouleh', '20 min · Easy')}
-          ${card('ph-1', 'Tomato pasta', '15 min · Easy')}
+          ${card('shakshuka', 'Grandma\'s shakshuka', '35 min · Easy')}
+          ${card('turkey', 'Roast turkey dinner', '3 h · Medium')}
+          ${card('lemon-cake', 'Lemon cake', '1 h · Medium')}
+          ${card('soup', 'Noodle soup', '45 min · Easy')}
+          ${card('mezze', 'Mezze platter', '40 min · Easy')}
+          ${card('pasta', 'Tomato pasta', '15 min · Easy')}
         </div>
-        <div class="tabs"><i class="on"></i><i></i><i></i><i></i><i></i></div>
       </div>
     </div>
   </div>
@@ -83,8 +83,8 @@ export const home = () =>
         <p>Your recipes are private until you say otherwise, and you can switch a link off at any time.</p>
       </div>
       <div class="link-card" aria-hidden="true">
-        <div class="ph ph-1"><img src="/img/resepy-symbol-white.svg" alt=""></div>
-        <div class="txt"><b>Grandma's lemon cake</b><span>resepy.com · 1 h · Serves 8</span></div>
+        <div class="ph"><img src="/img/food/shakshuka.jpg" alt="" loading="lazy" width="760" height="320"></div>
+        <div class="txt"><b>Grandma's shakshuka</b><span>resepy.com · 35 min · Serves 4</span></div>
       </div>
     </div>
   </div>
