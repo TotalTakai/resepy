@@ -95,3 +95,24 @@ export function emptyDraft(language: string, visibility: 'private' | 'public' = 
     source_site: null,
   };
 }
+
+/** Recipes the owner deleted in the last 30 days, newest first. */
+export async function listRecentlyDeleted(userId: string): Promise<Recipe[]> {
+  const { data, error } = await supabase
+    .from('recipes')
+    .select(RECIPE_COLUMNS)
+    .eq('owner_id', userId)
+    .not('deleted_at', 'is', null)
+    .order('deleted_at', { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as Recipe[];
+}
+
+export async function restoreRecipe(id: string) {
+  const { error } = await supabase.from('recipes').update({ deleted_at: null }).eq('id', id);
+  if (error) throw error;
+}
+
+/** Days left before a deleted recipe is purged. */
+export const daysLeft = (deletedAt: string, now = Date.now()) =>
+  Math.max(0, 30 - Math.floor((now - new Date(deletedAt).getTime()) / 86_400_000));

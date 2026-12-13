@@ -90,6 +90,7 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="recipe/[id]" />
         <Stack.Screen name="editor" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="recently-deleted" />
         <Stack.Screen name="cook/[id]" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
       </Stack.Protected>
       <Stack.Screen name="auth/callback" />

@@ -205,12 +205,22 @@
     "deleteAccountDone": "Your account has been deleted.",
     "version": "Version {{version}}",
     "language": "Language",
-    "languageValue": "Follows your phone"
+    "languageValue": "Follows your phone",
+    "recentlyDeleted": "Recently deleted"
   },
   "a11y": {
     "recipePhoto": "Photo of {{title}}",
     "removePhoto": "Remove photo",
     "checkIngredient": "Mark {{name}} as ready",
     "closeCooking": "Close cooking mode"
+  },
+  "deleted": {
+    "title": "Recently deleted",
+    "body": "Deleted recipes wait here for 30 days, then they're gone for good.",
+    "empty": "Nothing in the bin. Tidy kitchen!",
+    "restore": "Restore",
+    "restored": "Restored to your library.",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left"
   }
 }

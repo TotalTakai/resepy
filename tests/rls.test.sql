@@ -110,6 +110,12 @@ select pg_temp.check((select count(*) from my_library where id = '10000000-0000-
 select pg_temp.check((select count(*) from recipes where id = '10000000-0000-0000-0000-000000000002') = 1, 'owner still sees Recently deleted');
 select pg_temp.as_user(:B);
 select pg_temp.check((select count(*) from recipes where id = '10000000-0000-0000-0000-000000000002') = 0, 'deleted recipe hidden from others');
+update recipes set deleted_at = null where id = '10000000-0000-0000-0000-000000000002';
+select pg_temp.as_user(:A);
+select pg_temp.check((select deleted_at is not null from recipes where id = '10000000-0000-0000-0000-000000000002'), 'others cannot restore');
+update recipes set deleted_at = null where id = '10000000-0000-0000-0000-000000000002';
+select pg_temp.check((select count(*) from my_library where id = '10000000-0000-0000-0000-000000000002') = 1, 'owner can restore from Recently deleted');
+select pg_temp.as_user(:B);
 update entitlements set plan = 'premium' where user_id = :B;
 select pg_temp.check((select plan from entitlements where user_id = :B) = 'free', 'users cannot grant themselves premium');
 do $$ begin

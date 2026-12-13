@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { deleteRecipe, duplicateRecipe, getRecipe, listLibrary, markCooked, type LibrarySort } from '../lib/recipes';
+import { deleteRecipe, duplicateRecipe, getRecipe, listLibrary, listRecentlyDeleted, markCooked, restoreRecipe, type LibrarySort } from '../lib/recipes';
 
 export function useLibrary(sort: LibrarySort) {
   return useQuery({ queryKey: ['library', sort], queryFn: () => listLibrary(sort) });
@@ -14,6 +14,7 @@ export function useInvalidateRecipes() {
   const qc = useQueryClient();
   return (id?: string) => {
     qc.invalidateQueries({ queryKey: ['library'] });
+    qc.invalidateQueries({ queryKey: ['deleted'] });
     if (id) qc.invalidateQueries({ queryKey: ['recipe', id] });
   };
 }
@@ -37,4 +38,13 @@ export function useMarkCooked() {
     mutationFn: ({ recipeId, userId }: { recipeId: string; userId: string }) => markCooked(recipeId, userId),
     onSuccess: (_d, v) => invalidate(v.recipeId),
   });
+}
+
+export function useRecentlyDeleted(userId: string | undefined) {
+  return useQuery({ queryKey: ['deleted', userId], queryFn: () => listRecentlyDeleted(userId!), enabled: !!userId });
+}
+
+export function useRestoreRecipe() {
+  const invalidate = useInvalidateRecipes();
+  return useMutation({ mutationFn: restoreRecipe, onSuccess: (_d, id) => invalidate(id) });
 }
