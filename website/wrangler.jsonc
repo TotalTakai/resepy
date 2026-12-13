@@ -4,7 +4,7 @@
   "name": "resepy-website",
   "main": "./src/worker.js",
   "compatibility_date": "2026-12-01",
-  "workers_dev": true,
+  "workers_dev": false,
   "routes": [
     { "pattern": "resepy.com", "custom_domain": true },
     { "pattern": "www.resepy.com", "custom_domain": true }
