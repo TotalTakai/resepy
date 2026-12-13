@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, View } from 'react-native';
@@ -59,6 +60,7 @@ export default function ProfileScreen() {
       </View>
 
       <View style={{ gap: space[3] }}>
+        <Button kind="secondary" label={t('profile.recentlyDeleted')} onPress={() => router.push('/recently-deleted')} />
         <Button kind="secondary" label={t('profile.signOut')} onPress={signOut} />
         <Button kind="dangerGhost" label={t('profile.deleteAccount')} onPress={confirmDelete} />
       </View>
