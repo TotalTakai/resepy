@@ -28,7 +28,9 @@
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.CAMERA",
-        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
+      "blockedPermissions": [
         "android.permission.RECORD_AUDIO"
       ]
     },
@@ -57,7 +59,8 @@
         "expo-image-picker",
         {
           "photosPermission": "Resepy uses your photos so you can add them to your recipes.",
-          "cameraPermission": "Resepy uses the camera so you can add photos to your recipes."
+          "cameraPermission": "Resepy uses the camera so you can add photos to your recipes.",
+          "microphonePermission": false
         }
       ],
       [
