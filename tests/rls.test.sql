@@ -117,6 +117,36 @@ do $$ begin
   raise exception 'FAIL purge callable';
 exception when insufficient_privilege then raise notice 'PASS purge is server-only'; end $$;
 
+-- Share link web previews: callable without signing in, limited fields, respects off switch
+select pg_temp.as_user(:A);
+insert into recipes (id, owner_id, title, servings, prep_minutes, ingredients, steps, notes) values
+ ('10000000-0000-0000-0000-000000000009', :A, 'Shakshuka', 2, 10,
+  '[{"kind":"section","name":"Sauce"},{"kind":"item","quantity":4,"unit":"","name":"eggs"},{"kind":"item","quantity":1,"unit":"can","name":"tomatoes"},{"kind":"item","quantity":2,"unit":"cloves","name":"garlic"},{"kind":"item","quantity":1,"unit":"tsp","name":"cumin"}]',
+  '[{"text":"secret step"}]', 'secret note');
+insert into share_links (id, target_type, target_id, owner_id) values
+ ('shareAbc123', 'recipe', '10000000-0000-0000-0000-000000000009', :A),
+ ('shareOff4567', 'recipe', '10000000-0000-0000-0000-000000000009', :A);
+update share_links set active = false where id = 'shareOff4567';
+reset role;
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+do $$ begin
+  perform count(*) from public.recipes;
+  raise exception 'FAIL anon can read recipes';
+exception when insufficient_privilege then raise notice 'PASS anon cannot read recipes directly'; end $$;
+select pg_temp.check((select public.share_preview('shareAbc123') ->> 'title') = 'Shakshuka', 'share preview works without sign-in');
+select pg_temp.check((select (public.share_preview('shareAbc123') ->> 'ingredient_count')::int) = 4, 'preview counts ingredients, not section headers');
+select pg_temp.check((select jsonb_array_length(public.share_preview('shareAbc123') -> 'first_ingredients')) = 3, 'preview shows only 3 ingredients');
+select pg_temp.check((select public.share_preview('shareAbc123')::text not like '%secret%'), 'preview leaves out steps and notes');
+select pg_temp.check((select public.share_preview('shareOff4567') ->> 'status') = 'inactive', 'turned-off link shows no preview');
+select pg_temp.check((select public.share_preview('nope-nope-nope') ->> 'status') = 'not_found', 'unknown link not found');
+select public.share_preview('shareAbc123', false);
+reset role;
+select pg_temp.check((select opens from share_links where id = 'shareAbc123') = 4, 'link opens are counted');
+select pg_temp.as_user(:A);
+update recipes set deleted_at = now() where id = '10000000-0000-0000-0000-000000000009';
+select pg_temp.check((select public.share_preview('shareAbc123') ->> 'status') = 'inactive', 'deleted recipe shows no preview');
+
 reset role;
 -- Account deletion cascades everything
 delete from auth.users where id = :A;
