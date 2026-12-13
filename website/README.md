@@ -36,8 +36,8 @@ Text that changes often (store links, contact emails, operator name) lives in `s
 
 1. **Move DNS to Cloudflare.** Add `resepy.com` as a site in a free Cloudflare account, then in Namecheap set the domain's nameservers to the two Cloudflare gives you (Domain List, Manage, Nameservers, Custom DNS).
 2. **Set up email forwarding.** In Cloudflare, Email, Email Routing: forward `hello@resepy.com` and `privacy@resepy.com` to your own inbox. The pages and the store listings use these addresses.
-3. **Deploy.** `npx wrangler login`, then `npm run deploy` from `website/`. `wrangler.jsonc` attaches `resepy.com` and `www.resepy.com` automatically.
-4. **Photo previews (optional but recommended).** `npx wrangler secret put SUPABASE_SECRET_KEY` with the secret key from Supabase (Project settings, API keys). Without it, previews show the Resepy symbol instead of the recipe photo.
+3. **Deploy.** Every change to `website/` merged into main deploys itself through GitHub Actions (`.github/workflows/website-deploy.yml`). It needs two repository secrets: `CLOUDFLARE_API_TOKEN` (Cloudflare, My Profile, API Tokens, template "Edit Cloudflare Workers") and `CLOUDFLARE_ACCOUNT_ID` (Cloudflare, Account home, the three-dot menu next to the account, Copy account ID). To deploy by hand instead: `npx wrangler login`, then `npm run deploy` from `website/`. Either way, `wrangler.jsonc` attaches `resepy.com` and `www.resepy.com`.
+4. **Photo previews (optional but recommended).** In Cloudflare, Workers & Pages, resepy-website, Settings, Variables and secrets, add a **Secret** named `SUPABASE_SECRET_KEY` with the secret key from Supabase (Project settings, API keys). Or run `npx wrangler secret put SUPABASE_SECRET_KEY`. Without it, previews show the Resepy symbol instead of the recipe photo.
 5. **Apply the database migration** with the others (`supabase db push`, or paste it into the SQL editor).
 
 ## When the developer accounts are ready
