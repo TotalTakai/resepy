@@ -29,6 +29,9 @@
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.POST_NOTIFICATIONS"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "web": {
@@ -56,7 +59,8 @@
         "expo-image-picker",
         {
           "photosPermission": "Resepy uses your photos so you can add them to your recipes.",
-          "cameraPermission": "Resepy uses the camera so you can add photos to your recipes."
+          "cameraPermission": "Resepy uses the camera so you can add photos to your recipes.",
+          "microphonePermission": false
         }
       ],
       [
@@ -70,7 +74,15 @@
       "typedRoutes": true
     },
     "extra": {
-      "supportsRTL": true
+      "supportsRTL": true,
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "95341442-9143-445d-9b03-59545812e0c1"
+      }
     },
     "owner": "resepy.com"
   }
