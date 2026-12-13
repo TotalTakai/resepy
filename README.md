@@ -14,6 +14,10 @@ Brand: **Tomato Pop** (see `src/theme/theme.ts`, logos in `src/components/Logo.t
 
 The database schema already contains the full MVP model (public recipes, follows, shared cookbooks, share links, inbox, blocks, reports, premium entitlements, AI jobs), with row-level security.
 
+## Website
+
+resepy.com (landing page, privacy policy, terms, support, account deletion and shared recipe previews) lives in `website/`. See `website/README.md`.
+
 ## Setup
 
 ```bash

@@ -6,6 +6,7 @@
   "exclude": [
     "tests",
     "supabase/functions",
+    "website",
     "node_modules"
   ],
   "include": [
