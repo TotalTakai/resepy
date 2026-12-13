@@ -32,6 +32,12 @@ Native modules (Apple sign-in, notifications, image tools) need a development bu
 3. Auth > URL configuration: add `resepy://auth/callback` to redirect URLs.
 4. Auth > Providers: enable Google (OAuth client IDs) and Apple (Services ID + key).
 
+## Builds
+
+- Every pull request runs type checks, unit tests and the database privacy tests (`.github/workflows/checks.yml`).
+- Cloud builds: GitHub, then Actions, then **EAS build**, then Run workflow. Needs the `EXPO_TOKEN` repository secret.
+- The Supabase URL and publishable key for builds live in `eas.json` (both are public values).
+
 ## Languages and right-to-left
 
 All interface text is in `src/i18n/locales/en.json`. Add a language by adding `<code>.json` and registering it in
