@@ -11,5 +11,5 @@ export const config = {
   // Who runs Resepy, as it should appear in the privacy policy and terms.
   operatorName: 'Resepy',
   operatorCountry: 'Israel',
-  legalUpdated: '2026-12-13',
+  legalUpdated: '2026-12-15',
 };
