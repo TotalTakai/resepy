@@ -14,7 +14,7 @@ export const privacy = () =>
   <h1>Privacy policy</h1>
   <p class="updated">Last updated ${updated}</p>
 
-  <p>Resepy is an app for saving, cooking and sharing recipes. This policy explains what information we collect when you use the Resepy app and resepy.com, why we collect it, and the choices you have. In this policy "Resepy", "we" and "us" means ${config.operatorName}, the operator of the app, based in ${config.operatorCountry}.</p>
+  <p>Resepy is an app for saving, cooking and sharing recipes. This policy explains what information we collect when you use the Resepy app and resepy.com, why we collect it, and the choices you have. In this policy "Resepy", "we" and "us" means ${config.operatorName}, the operator of the app, based in ${config.operatorCountry}. You can reach the operator at ${mail(config.operatorEmail)}.</p>
   <p>The short version: we collect what we need to run your account and keep your recipes safe. Your recipes are private unless you choose to share them. We don't sell your data, we don't show ads, and we don't track you across other companies' apps or websites.</p>
 
   <h2>What we collect</h2>
