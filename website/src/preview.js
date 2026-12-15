@@ -37,6 +37,18 @@ const smartBanner = (env, path) =>
 const openInApp = (path) =>
   `<p class="open"><a class="btn btn-secondary" href="${config.appScheme}:/${esc(path)}">Already have Resepy? Open it</a></p>`;
 
+/** "Originally by Dana on blog.example", linked to the source when there is one. */
+function credit(data) {
+  const parts = [
+    data.source_author && `by <span dir="auto">${esc(data.source_author)}</span>`,
+    data.source_site && `${data.source_author ? 'on' : 'from'} ${esc(data.source_site)}`,
+  ].filter(Boolean);
+  if (!parts.length) return '';
+  const text = `Originally ${parts.join(' ')}`;
+  const safeUrl = /^https?:\/\//i.test(data.source_url || '') ? data.source_url : null;
+  return `<p class="source" dir="ltr">${safeUrl ? `<a href="${esc(safeUrl)}" rel="nofollow noopener" target="_blank">${text}</a>` : text}</p>`;
+}
+
 export function recipePage(data, code, env, { hasPhoto }) {
   const path = `/r/${code}`;
   const total = formatMinutes((data.prep_minutes || 0) + (data.cook_minutes || 0));
@@ -49,7 +61,9 @@ export function recipePage(data, code, env, { hasPhoto }) {
   const more = Math.max(0, (data.ingredient_count ?? 0) - shown.length);
   const lang = data.language || 'en';
   const dir = RTL.has(lang.split('-')[0]) ? 'rtl' : 'ltr';
-  const by = data.author ? `by ${data.author}` : '';
+  // An imported recipe was saved by the sharer, not written by them; the credit names the original.
+  const byWord = data.imported ? 'saved by' : 'by';
+  const by = data.author ? `${byWord} ${data.author}` : '';
   const photoUrl = `${config.siteUrl}${path}/photo.jpg`;
   const description = [total, data.servings && `serves ${data.servings}`, by].filter(Boolean).join(' · ') || 'A recipe on Resepy';
 
@@ -71,7 +85,7 @@ export function recipePage(data, code, env, { hasPhoto }) {
   }</div>
   <div lang="${esc(lang)}" dir="${dir}">
     <h1>${esc(data.title)}</h1>
-    ${data.author ? `<p class="by"><span dir="auto">by ${esc(data.author)}</span>${data.username ? `<span class="handle" dir="ltr">@${esc(data.username)}</span>` : ''}</p>` : ''}
+    ${data.author ? `<p class="by"><span dir="auto">${byWord} ${esc(data.author)}</span>${data.username ? `<span class="handle" dir="ltr">@${esc(data.username)}</span>` : ''}</p>` : ''}
     ${facts.length ? `<div class="facts" dir="ltr">${facts.map((f) => `<span>${esc(f)}</span>`).join('')}</div>` : ''}
     ${
       shown.length
@@ -83,7 +97,7 @@ export function recipePage(data, code, env, { hasPhoto }) {
     </section>`
         : ''
     }
-    ${data.source_site ? `<p class="source" dir="ltr">Originally from ${esc(data.source_site)}</p>` : ''}
+    ${credit(data)}
   </div>
   <div class="get">
     <p>Get Resepy free to see the full recipe, cook it step by step and save it to your cookbook.</p>

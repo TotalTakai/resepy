@@ -18,7 +18,7 @@ import { useAuth } from '../lib/auth';
 import { clearDraft, isLocalUri, loadDraft, storeDraft } from '../lib/drafts';
 import { newId } from '../lib/id';
 import { emptyIngredient, emptySection, formatQuantity, parseIngredientBlock, parseQuantity } from '../lib/ingredients';
-import { deletePhotos, pickPhoto, uploadPhoto } from '../lib/photos';
+import { deletePhotos, ownsPhoto, pickPhoto, uploadPhoto } from '../lib/photos';
 import { emptyDraft, getRecipe, saveRecipe } from '../lib/recipes';
 import type { Difficulty, Ingredient, RecipeDraft, Step } from '../lib/types';
 import { colors, radius, shadow, space } from '../theme/theme';
@@ -167,7 +167,10 @@ export default function Editor() {
       };
       await saveRecipe(recipeId.current, userId, clean);
       const kept = new Set(photoPaths(clean));
-      await deletePhotos(originalPhotos.current.filter((p) => !kept.has(p))).catch(() => undefined);
+      // Only files in this recipe's own folder: a copy made before copies got their own files may
+      // still point at the original's photos.
+      const removed = originalPhotos.current.filter((p) => !kept.has(p) && ownsPhoto(p, userId, recipeId.current));
+      await deletePhotos(removed).catch(() => undefined);
       await clearDraft(slot);
       invalidate(recipeId.current);
       router.dismiss();

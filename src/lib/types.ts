@@ -2,7 +2,8 @@
 
 export type Difficulty = 'easy' | 'medium' | 'hard';
 export type Visibility = 'private' | 'public';
-export type SourceType = 'manual' | 'link' | 'photo';
+/** 'manual' is written by the user. Every other type is imported and can never be made public. */
+export type SourceType = 'manual' | 'link' | 'photo' | 'copy';
 
 export type Ingredient = {
   id: string;
@@ -42,6 +43,10 @@ export type Recipe = {
   source_type: SourceType;
   source_url: string | null;
   source_site: string | null;
+  /** Credit for imported recipes, e.g. the original author's name. Set by the server. */
+  source_author?: string | null;
+  /** For copies of another person's recipe: the recipe it was copied from. Set by the server. */
+  original_recipe_id?: string | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

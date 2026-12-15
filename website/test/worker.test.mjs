@@ -91,3 +91,25 @@ test('formatting helpers', () => {
   assert.equal(formatMinutes(0), null);
   assert.equal(formatIngredient({ quantity: 0.25, unit: 'tsp', name: 'salt' }), '¼ tsp salt');
 });
+
+test('imported recipe preview credits the original and says who saved it', async () => {
+  fakeDb({
+    imported01: {
+      status: 'ok', type: 'recipe', title: 'Lasagna', author: 'Dana', username: 'dana', imported: true,
+      cover_photo: null, source_author: 'Chef <b>Ori</b>', source_site: 'blog.example', source_url: 'https://blog.example/lasagna',
+      ingredient_count: 0, first_ingredients: [],
+    },
+    badlink01: {
+      status: 'ok', type: 'recipe', title: 'Soup', author: 'Dana', imported: true, source_site: 'x.example',
+      source_url: 'javascript:alert(1)', ingredient_count: 0, first_ingredients: [],
+    },
+  });
+  const body = await (await get('/r/imported01')).text();
+  assert.ok(body.includes('saved by Dana'));
+  assert.ok(body.includes('Originally by <span dir="auto">Chef &lt;b&gt;Ori&lt;/b&gt;</span> on blog.example'));
+  assert.ok(body.includes('href="https://blog.example/lasagna" rel="nofollow noopener"'));
+  assert.ok(!body.includes('/r/imported01/photo.jpg'));
+  const bad = await (await get('/r/badlink01')).text();
+  assert.ok(bad.includes('Originally from x.example'));
+  assert.ok(!bad.includes('javascript:'));
+});

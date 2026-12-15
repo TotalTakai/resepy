@@ -50,7 +50,7 @@ export default function RecipeView() {
 
   const duplicate = () =>
     dup.mutate(
-      { id: recipe.id, suffix: t('recipe.copySuffix') },
+      { id: recipe.id, suffix: t('recipe.copySuffix'), userId: session!.user.id },
       { onSuccess: (newId) => router.replace({ pathname: '/recipe/[id]', params: { id: newId } }) },
     );
 
@@ -166,6 +166,11 @@ export default function RecipeView() {
               label={recipe.source_site || t('recipe.source')}
               onPress={() => Linking.openURL(recipe.source_url!)}
             />
+          ) : null}
+          {recipe.source_author ? (
+            <AppText variant="caption" color={colors.inkMuted}>
+              {t('recipe.originallyBy', { author: recipe.source_author })}
+            </AppText>
           ) : null}
         </View>
       </ScrollView>

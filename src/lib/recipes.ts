@@ -1,3 +1,4 @@
+import { copyPhotos } from './photos';
 import { supabase } from './supabase';
 import type { Recipe, RecipeDraft } from './types';
 
@@ -46,11 +47,23 @@ export async function getRecipe(id: string): Promise<Recipe | null> {
   return { ...(data as Recipe), last_cooked_at: log?.cooked_at ?? null };
 }
 
+/**
+ * The columns the editor writes. The source columns (source_type, source_author, original_recipe_id)
+ * are set by the server and are never sent: the database rejects a save that includes them.
+ */
+const EDITABLE_COLUMNS = [
+  'title', 'description', 'language', 'cover_photo', 'photos', 'servings', 'prep_minutes', 'cook_minutes',
+  'difficulty', 'ingredients', 'steps', 'notes', 'tags', 'visibility', 'source_url', 'source_site',
+] as const satisfies readonly (keyof RecipeDraft)[];
+
+export function editableFields(draft: RecipeDraft) {
+  return Object.fromEntries(EDITABLE_COLUMNS.map((k) => [k, draft[k]])) as Pick<RecipeDraft, (typeof EDITABLE_COLUMNS)[number]>;
+}
+
 export async function saveRecipe(id: string, ownerId: string, draft: RecipeDraft): Promise<Recipe> {
-  const { id: _ignore, ...fields } = draft;
   const { data, error } = await supabase
     .from('recipes')
-    .upsert({ ...fields, id, owner_id: ownerId })
+    .upsert({ ...editableFields(draft), id, owner_id: ownerId })
     .select(RECIPE_COLUMNS)
     .single();
   if (error) throw error;
@@ -63,10 +76,37 @@ export async function deleteRecipe(id: string) {
   if (error) throw error;
 }
 
-export async function duplicateRecipe(id: string, copySuffix: string): Promise<string> {
+/**
+ * Copies a recipe, then gives the copy its own photo files, so deleting or editing a photo on one
+ * never affects the other. If copying the files fails, the copy keeps pointing at the original's
+ * files, which the editor never deletes (it only deletes files in the recipe's own folder).
+ */
+export async function duplicateRecipe(id: string, copySuffix: string, userId: string): Promise<string> {
   const { data, error } = await supabase.rpc('duplicate_recipe', { recipe_id: id, title_suffix: copySuffix });
   if (error) throw error;
-  return data as string;
+  const newId = data as string;
+  try {
+    const { data: copy, error: readError } = await supabase
+      .from('recipes')
+      .select('cover_photo, photos, steps')
+      .eq('id', newId)
+      .single();
+    if (readError) throw readError;
+    const r = copy as Pick<Recipe, 'cover_photo' | 'photos' | 'steps'>;
+    const bases = [r.cover_photo, ...r.photos, ...r.steps.map((s) => s.photo)].filter((p): p is string => !!p);
+    if (bases.length) {
+      const moved = await copyPhotos(bases, userId, newId);
+      const to = (p: string | null) => (p ? moved.get(p) ?? p : p);
+      const { error: updateError } = await supabase
+        .from('recipes')
+        .update({ cover_photo: to(r.cover_photo), photos: r.photos.map((p) => to(p)!), steps: r.steps.map((s) => ({ ...s, photo: to(s.photo) })) })
+        .eq('id', newId);
+      if (updateError) throw updateError;
+    }
+  } catch (e) {
+    console.warn('Copy made, but its photos still point at the original', e);
+  }
+  return newId;
 }
 
 export async function markCooked(recipeId: string, userId: string) {
@@ -94,6 +134,11 @@ export function emptyDraft(language: string, visibility: 'private' | 'public' = 
     source_url: null,
     source_site: null,
   };
+}
+
+/** Only recipes the user wrote themselves can be made public (enforced by the database too). */
+export function canBePublic(r: Pick<Recipe, 'source_type'>) {
+  return r.source_type === 'manual';
 }
 
 /** Recipes the owner deleted in the last 30 days, newest first. */

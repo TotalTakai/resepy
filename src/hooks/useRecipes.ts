@@ -27,7 +27,7 @@ export function useDeleteRecipe() {
 export function useDuplicateRecipe() {
   const invalidate = useInvalidateRecipes();
   return useMutation({
-    mutationFn: ({ id, suffix }: { id: string; suffix: string }) => duplicateRecipe(id, suffix),
+    mutationFn: ({ id, suffix, userId }: { id: string; suffix: string; userId: string }) => duplicateRecipe(id, suffix, userId),
     onSuccess: () => invalidate(),
   });
 }
