@@ -15,7 +15,7 @@ export const privacy = () =>
   <p class="updated">Last updated ${updated}</p>
 
   <p>Resepy is an app for saving, cooking and sharing recipes. This policy explains what information we collect when you use the Resepy app and resepy.com, why we collect it, and the choices you have. In this policy "Resepy", "we" and "us" means ${config.operatorName}, the operator of the app, based in ${config.operatorCountry}.</p>
-  <p>The short version: we collect what we need to run your account and keep your recipes safe. Your recipes are private unless you choose to share them. We don't sell your data, and we don't show ads.</p>
+  <p>The short version: we collect what we need to run your account and keep your recipes safe. Your recipes are private unless you choose to share them. We don't sell your data, we don't show ads, and we don't track you across other companies' apps or websites.</p>
 
   <h2>What we collect</h2>
   <table>
@@ -29,7 +29,8 @@ export const privacy = () =>
       <tr><td>Device information</td><td>A push notification token, device model, operating system and app version.</td><td>To send the notifications you allow (such as cooking timers and received recipes) and to fix problems.</td></tr>
       <tr><td>Crash reports and usage</td><td>Technical details when the app crashes, and which screens and features are used.</td><td>To fix bugs and understand which features help. These are not used for advertising.</td></tr>
       <tr><td>Subscription status</td><td>Whether you have Resepy Plus, and when it renews or ends.</td><td>To unlock Plus features. Payments are handled by Apple or Google; we never see your card details.</td></tr>
-      <tr><td>Smart import content</td><td>Links and photos you send to smart import.</td><td>To turn them into a recipe for you.</td></tr>
+      <tr><td>Smart import content</td><td>Links and photos you send to smart import, and the source of each imported recipe (the website, link or book it came from).</td><td>To turn them into a recipe for you, and to credit the original author wherever the recipe is shown.</td></tr>
+      <tr><td>Reports and copyright notices</td><td>Reports you make or receive, copyright notices and replies to them, including the names and contact details in them, and what we decided.</td><td>To keep Resepy safe, handle complaints fairly and meet our legal duties.</td></tr>
     </tbody>
   </table>
 
@@ -38,11 +39,12 @@ export const privacy = () =>
     <li><strong>Private</strong> (the default): only you, and members of any cookbook you put the recipe in.</li>
     <li><strong>Public</strong>: any Resepy user, on your profile, in their feeds and in search. You can switch a recipe back to private at any time.</li>
     <li><strong>Share links</strong>: anyone with the link sees a preview on resepy.com (photo, title, your name, times, servings and the first few ingredients), and the full recipe in the app. Previews of private recipes are hidden from search engines. You can turn a link off at any time.</li>
-    <li>Recipes imported from other websites can't be made public, out of respect for the original author.</li>
+    <li><strong>Imported recipes</strong> (from a link, a photo or scan, or a copy of someone else's recipe) can be kept private, added to cookbooks you share, or sent to people, but never made public. Wherever they're shown, they credit their source. See our <a href="/terms/">terms</a> for the details.</li>
+    <li>People in a cookbook, and anyone you send a recipe or link to, can see what you shared with them, and could copy it. Only share with people you trust.</li>
   </ul>
 
   <h2>Who we share information with</h2>
-  <p>We don't sell or rent your personal information. We share it only with the service providers that run Resepy for us, under contracts that limit what they can do with it:</p>
+  <p>We don't sell or rent your personal information, and we don't share it with advertisers or data brokers. We share it only with the service providers that run Resepy for us, under contracts that limit what they can do with it:</p>
   <table>
     <thead><tr><th>Provider</th><th>What they do for us</th></tr></thead>
     <tbody>
@@ -55,7 +57,7 @@ export const privacy = () =>
       <tr><td>Cloudflare</td><td>Hosts resepy.com and protects it from abuse.</td></tr>
     </tbody>
   </table>
-  <p>We may also share information if the law requires it, to protect people's safety, or as part of a merger or sale of Resepy, in which case this policy will continue to apply to your information.</p>
+  <p>If you send a copyright notice about someone's content, we pass it on to that person, including your name, so they can respond. We may also share information if the law requires it, to protect people's safety, or as part of a merger or sale of Resepy, in which case this policy will continue to apply to your information.</p>
 
   <h2>Where your data is stored</h2>
   <p>Our providers may process data outside your country, including in the European Union and the United States. Where the law requires it, we rely on safeguards such as the European Commission's standard contractual clauses.</p>
@@ -66,6 +68,7 @@ export const privacy = () =>
     <li>Recipes you delete go to Recently deleted for 30 days, then they're removed for good.</li>
     <li>When you delete your account, your profile, recipes, cookbooks and photos are deleted right away. Copies in our encrypted backups are overwritten within 7 days.</li>
     <li>Crash reports and analytics are kept for up to 12 months.</li>
+    <li>Reports and copyright notices are kept for up to 3 years after they're closed, so we can deal with repeated problems and legal claims.</li>
     <li>If someone saved one of your public recipes before you deleted it, they keep their own copy, as the app explains when you make a recipe private.</li>
   </ul>
 
