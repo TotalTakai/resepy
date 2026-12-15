@@ -1,4 +1,5 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
+import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
@@ -9,6 +10,7 @@ import { Button } from '../components/Button';
 import { LogoCombination } from '../components/Logo';
 import { Screen } from '../components/Screen';
 import { TextField } from '../components/TextField';
+import { PRIVACY_URL, TERMS_URL } from '../lib/links';
 import { sendPasswordReset, signInWithApple, signInWithEmail, signInWithGoogle, signUpWithEmail } from '../lib/auth';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { colors, radius, space } from '../theme/theme';
@@ -143,6 +145,19 @@ export default function SignIn() {
             {mode === 'signIn' ? t('auth.switchToSignUp') : t('auth.switchToSignIn')}
           </AppText>
         </Pressable>
+
+        {/* Required by the App Store and Google Play before people can create an account. */}
+        <AppText variant="caption" color={colors.inkMuted} center>
+          {t('auth.legalPrefix')}
+          <AppText variant="caption" color={colors.tomato600} accessibilityRole="link" onPress={() => WebBrowser.openBrowserAsync(TERMS_URL)}>
+            {t('auth.terms')}
+          </AppText>
+          {t('auth.legalAnd')}
+          <AppText variant="caption" color={colors.tomato600} accessibilityRole="link" onPress={() => WebBrowser.openBrowserAsync(PRIVACY_URL)}>
+            {t('auth.privacy')}
+          </AppText>
+          {t('auth.legalSuffix')}
+        </AppText>
       </Screen>
     </KeyboardAvoidingView>
   );

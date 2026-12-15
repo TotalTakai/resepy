@@ -62,6 +62,31 @@ export async function uploadPhoto(localUri: string, userId: string, recipeId: st
   return base;
 }
 
+/**
+ * Copies photos (all 3 sizes) into <userId>/<recipeId>/. Returns old base path to new base path.
+ * On failure, removes what it already copied and throws.
+ */
+export async function copyPhotos(bases: string[], userId: string, recipeId: string): Promise<Map<string, string>> {
+  const moved = new Map<string, string>();
+  try {
+    for (const from of new Set(bases)) {
+      const to = `${userId}/${recipeId}/${newId()}`;
+      for (const size of Object.keys(PHOTO_SIZES) as PhotoSize[]) {
+        const { error } = await supabase.storage.from(PHOTO_BUCKET).copy(sizedPath(from, size), sizedPath(to, size));
+        if (error) throw error;
+      }
+      moved.set(from, to);
+    }
+  } catch (e) {
+    await deletePhotos([...moved.values()]).catch(() => undefined);
+    throw e;
+  }
+  return moved;
+}
+
+/** True when a photo is stored in this recipe's own folder, so this recipe may delete it. */
+export const ownsPhoto = (base: string, userId: string, recipeId: string) => base.startsWith(`${userId}/${recipeId}/`);
+
 export async function deletePhotos(bases: string[]) {
   if (bases.length === 0) return;
   const paths = bases.flatMap((b) => (Object.keys(PHOTO_SIZES) as PhotoSize[]).map((s) => sizedPath(b, s)));

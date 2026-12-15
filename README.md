@@ -35,6 +35,17 @@ Native modules (Apple sign-in, notifications, image tools) need a development bu
 2. Deploy the account deletion function: `supabase functions deploy delete-account`.
 3. Auth > URL configuration: add `resepy://auth/callback` to redirect URLs.
 4. Auth > Providers: enable Google (OAuth client IDs) and Apple (Services ID + key).
+5. Recently deleted cleanup. The migrations schedule two daily jobs with `pg_cron`: purging recipes deleted over 30 days ago (03:00 UTC), and removing their photo files (03:15 UTC). The photo job needs the `purge-photos` function and a shared secret:
+   ```bash
+   supabase functions deploy purge-photos
+   supabase secrets set PURGE_PHOTOS_SECRET=<a long random string>
+   ```
+   Then in the SQL editor, store the project URL and the same secret in Vault:
+   ```sql
+   select vault.create_secret('https://<ref>.supabase.co', 'project_url');
+   select vault.create_secret('<the same random string>', 'purge_photos_secret');
+   ```
+   Check the jobs with `select * from cron.job;` and their runs with `select * from cron.job_run_details order by start_time desc;`.
 
 ## Builds
 
