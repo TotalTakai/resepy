@@ -29,5 +29,9 @@ grant select on public.my_library to authenticated;
 -- Anonymous visitors (the resepy.com link pages) reach data only through share_preview(),
 -- which is granted in 20261213000000_share_previews.sql. No table grants for anon.
 
--- Server-only tables stay closed.
-revoke all on public.photo_purge_queue from anon, authenticated;
+-- Server-only tables stay closed (skipped if an earlier migration hasn't been run yet).
+do $$ begin
+  if to_regclass('public.photo_purge_queue') is not null then
+    revoke all on public.photo_purge_queue from anon, authenticated;
+  end if;
+end $$;
