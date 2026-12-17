@@ -9,7 +9,8 @@ export const config = {
   supportEmail: 'hello@resepy.com',
   privacyEmail: 'privacy@resepy.com',
   // Who runs Resepy, as it should appear in the privacy policy and terms.
-  operatorName: 'Resepy',
+  operatorName: 'Nir Yanay',
+  operatorEmail: 'contact@resepy.com',
   operatorCountry: 'Israel',
   legalUpdated: '2026-12-15',
 };

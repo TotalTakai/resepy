@@ -14,7 +14,7 @@ export const terms = () =>
   <h1>Terms of use</h1>
   <p class="updated">Last updated ${updated}</p>
 
-  <p>These terms are an agreement between you and ${config.operatorName} ("Resepy", "we", "us") for using the Resepy app and resepy.com. By creating an account or using Resepy, you agree to them. Please also read our <a href="/privacy/">privacy policy</a>.</p>
+  <p>These terms are an agreement between you and ${config.operatorName} ("Resepy", "we", "us"; contact: ${mail(config.operatorEmail)}) for using the Resepy app and resepy.com. By creating an account or using Resepy, you agree to them. Please also read our <a href="/privacy/">privacy policy</a>.</p>
 
   <h2>Your account</h2>
   <ul>
