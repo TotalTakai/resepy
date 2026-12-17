@@ -32,7 +32,8 @@ export default function Onboarding() {
       .update({ username: clean, display_name: displayName.trim() || null })
       .eq('id', session!.user.id);
     setBusy(false);
-    if (e) return setError(e.code === '23505' ? t('username.taken') : t('common.somethingWrong'));
+    // Show the error code so testers can report it (e.g. 42501 = missing database grant).
+    if (e) return setError(e.code === '23505' ? t('username.taken') : `${t('common.somethingWrong')} (${e.code ?? 'network'})`);
     await refreshProfile();
   };
 
