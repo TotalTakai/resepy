@@ -165,8 +165,12 @@ select pg_temp.check((select deleted_at is not null from recipes where id = '100
 update recipes set deleted_at = null where id = '10000000-0000-0000-0000-000000000002';
 select pg_temp.check((select count(*) from my_library where id = '10000000-0000-0000-0000-000000000002') = 1, 'owner can restore from Recently deleted');
 select pg_temp.as_user(:B);
-update entitlements set plan = 'premium' where user_id = :B;
-select pg_temp.check((select plan from entitlements where user_id = :B) = 'free', 'users cannot grant themselves premium');
+do $$ begin
+  update entitlements set plan = 'premium' where user_id = '00000000-0000-0000-0000-00000000000b';
+  raise exception 'FAIL entitlement update allowed';
+exception when insufficient_privilege then raise notice 'PASS users cannot grant themselves premium'; end $$;
+select pg_temp.check((select plan from entitlements where user_id = :B) = 'free', 'entitlement unchanged');
+select pg_temp.check((select username from profiles where id = :A) = 'alice', 'user can set own username (table grants present)');
 do $$ begin
   perform public.purge_deleted_recipes();
   raise exception 'FAIL purge callable';
