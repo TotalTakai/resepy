@@ -28,9 +28,12 @@
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.CAMERA",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.CAMERA",
         "android.permission.POST_NOTIFICATIONS"
       ],
       "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
         "android.permission.RECORD_AUDIO"
       ]
     },
@@ -84,6 +87,12 @@
         "projectId": "95341442-9143-445d-9b03-59545812e0c1"
       }
     },
-    "owner": "resepy.com"
+    "owner": "resepy.com",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/95341442-9143-445d-9b03-59545812e0c1"
+    }
   }
 }
