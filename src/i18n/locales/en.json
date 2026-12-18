@@ -179,7 +179,11 @@
     "deleteBody": "It moves to Recently deleted for 30 days, then it's gone for good.",
     "notFound": "We couldn't find this recipe.",
     "lastCooked": "Last cooked {{date}}",
-    "byline": "by {{name}}"
+    "byline": "by {{name}}",
+    "shareMessage": "{{title}} on Resepy: {{url}}",
+    "shareFailed": "Couldn't share this recipe",
+    "save": "Save to my library",
+    "unsave": "Remove from my library"
   },
   "cooking": {
     "title": "Cooking mode",
@@ -228,5 +232,18 @@
     "restored": "Restored to your library.",
     "daysLeft_one": "{{count}} day left",
     "daysLeft_other": "{{count}} days left"
+  },
+  "links": {
+    "goHome": "Go to Home",
+    "recipeGoneTitle": "This recipe is no longer shared",
+    "recipeGoneBody": "The link was turned off or the recipe was removed. Ask the person who sent it for a new link.",
+    "cookbookGoneTitle": "This invite is no longer active",
+    "cookbookGoneBody": "The link was turned off or the cookbook was removed. Ask the person who sent it for a new link.",
+    "cookbookInvite": "{{name}} invited you to a cookbook",
+    "recipeCount_one": "{{formatted}} recipe",
+    "recipeCount_other": "{{formatted}} recipes",
+    "viewerNote": "You'll join as a viewer, so you can cook from every recipe in it.",
+    "join": "Join cookbook",
+    "notNow": "Not now"
   }
 }

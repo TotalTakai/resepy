@@ -1,13 +1,21 @@
+import { router } from 'expo-router';
 import { Tabs } from 'expo-router/tabs';
 import { BookOpen, Home, Inbox, PlusCircle, User } from 'lucide-react-native';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useTypeScale } from '../../components/AppText';
+import { takePendingLink } from '../../lib/sharing';
 import { colors } from '../../theme/theme';
 
 export default function TabsLayout() {
   const { t } = useTranslation();
   const type = useTypeScale();
+
+  // A share link opened before sign-in opens now.
+  useEffect(() => {
+    void takePendingLink().then((path) => path && router.push(path));
+  }, []);
   return (
     <Tabs
       screenOptions={{

@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ChefHat, Copy, Link as LinkIcon, Pencil, Timer, Trash2 } from 'lucide-react-native';
+import { Bookmark, BookmarkCheck, ChefHat, Copy, Link as LinkIcon, Pencil, Share2, Timer, Trash2 } from 'lucide-react-native';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,31 +12,39 @@ import { Chip } from '../../components/Chip';
 import { BackIcon } from '../../components/Directional';
 import { IconButton } from '../../components/IconButton';
 import { RecipePhoto } from '../../components/RecipePhoto';
-import { useDeleteRecipe, useDuplicateRecipe, useRecipe } from '../../hooks/useRecipes';
+import { useDeleteRecipe, useDuplicateRecipe, useIsSaved, useRecipe, useSetSaved } from '../../hooks/useRecipes';
 import { formatDate, formatNumber } from '../../i18n';
 import { useAuth } from '../../lib/auth';
 import { formatQuantity } from '../../lib/ingredients';
+import { shareRecipe } from '../../lib/sharing';
 import { colors, radius, space } from '../../theme/theme';
+
+// Opened from a share link, there may be nothing to go back to.
+const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 export default function RecipeView() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { id, saved } = useLocalSearchParams<{ id: string; saved?: string }>();
+  const { id, saved: justSaved } = useLocalSearchParams<{ id: string; saved?: string }>();
   const { session } = useAuth();
   const { data: recipe, isLoading } = useRecipe(id);
   const del = useDeleteRecipe();
   const dup = useDuplicateRecipe();
+  const userId = session?.user.id;
+  const isOwner = !!recipe && recipe.owner_id === userId;
+  const saved = useIsSaved(recipe?.id, userId, !!recipe && !isOwner);
+  const setSaved = useSetSaved();
+  const [sharing, setSharing] = useState(false);
 
   if (isLoading) return <ActivityIndicator style={{ flex: 1, backgroundColor: colors.cream50 }} color={colors.tomato500} />;
   if (!recipe)
     return (
       <View style={[styles.root, { paddingTop: insets.top + space[4], paddingHorizontal: space[4], gap: space[4] }]}>
-        <IconButton icon={<BackIcon size={24} color={colors.ink} />} label={t('common.back')} onPress={() => router.back()} floating />
+        <IconButton icon={<BackIcon size={24} color={colors.ink} />} label={t('common.back')} onPress={goBack} floating />
         <Banner tone="error" message={t('recipe.notFound')} />
       </View>
     );
 
-  const isOwner = recipe.owner_id === session?.user.id;
   const total = (recipe.prep_minutes ?? 0) + (recipe.cook_minutes ?? 0);
 
   const confirmDelete = () =>
@@ -44,7 +53,7 @@ export default function RecipeView() {
       {
         text: t('common.delete'),
         style: 'destructive',
-        onPress: () => del.mutate(recipe.id, { onSuccess: () => router.back() }),
+        onPress: () => del.mutate(recipe.id, { onSuccess: goBack }),
       },
     ]);
 
@@ -54,14 +63,33 @@ export default function RecipeView() {
       { onSuccess: (newId) => router.replace({ pathname: '/recipe/[id]', params: { id: newId } }) },
     );
 
+  const share = async () => {
+    if (sharing) return;
+    setSharing(true);
+    try {
+      await shareRecipe(recipe, (url) => t('recipe.shareMessage', { title: recipe.title, url }));
+    } catch {
+      Alert.alert(t('recipe.shareFailed'), t('common.somethingWrong'));
+    } finally {
+      setSharing(false);
+    }
+  };
+
+  const toggleSaved = () =>
+    setSaved.mutate(
+      { recipeId: recipe.id, userId: userId!, saved: !saved.data },
+      { onError: () => Alert.alert(t('common.somethingWrong')) },
+    );
+
   return (
     <View style={styles.root}>
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 96 }}>
         <RecipePhoto path={recipe.cover_photo} size="full" style={styles.hero} label={t('a11y.recipePhoto', { title: recipe.title })} />
         <View style={[styles.topBar, { top: insets.top + space[2] }]}>
-          <IconButton icon={<BackIcon size={24} color={colors.ink} />} label={t('common.back')} onPress={() => router.back()} floating />
+          <IconButton icon={<BackIcon size={24} color={colors.ink} />} label={t('common.back')} onPress={goBack} floating />
           {isOwner ? (
             <View style={styles.actions}>
+              <IconButton icon={<Share2 size={20} color={colors.ink} strokeWidth={2} />} label={t('recipe.share')} onPress={share} floating />
               <IconButton icon={<Copy size={20} color={colors.ink} strokeWidth={2} />} label={t('recipe.duplicate')} onPress={duplicate} floating />
               <IconButton
                 icon={<Pencil size={20} color={colors.ink} strokeWidth={2} />}
@@ -71,11 +99,24 @@ export default function RecipeView() {
               />
               <IconButton icon={<Trash2 size={20} color={colors.chili600} strokeWidth={2} />} label={t('common.delete')} onPress={confirmDelete} floating />
             </View>
-          ) : null}
+          ) : (
+            <IconButton
+              icon={
+                saved.data ? (
+                  <BookmarkCheck size={20} color={colors.tomato600} strokeWidth={2} />
+                ) : (
+                  <Bookmark size={20} color={colors.ink} strokeWidth={2} />
+                )
+              }
+              label={saved.data ? t('recipe.unsave') : t('recipe.save')}
+              onPress={toggleSaved}
+              floating
+            />
+          )}
         </View>
 
         <View style={styles.body}>
-          {saved ? <Banner tone="success" message={t('editor.saved')} /> : null}
+          {justSaved ? <Banner tone="success" message={t('editor.saved')} /> : null}
           <View style={{ gap: space[2] }}>
             <AppText variant="titleLg">{recipe.title}</AppText>
             {recipe.description ? <AppText color={colors.inkMuted}>{recipe.description}</AppText> : null}

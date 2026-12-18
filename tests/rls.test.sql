@@ -182,9 +182,11 @@ insert into recipes (id, owner_id, title, servings, prep_minutes, ingredients, s
  ('10000000-0000-0000-0000-000000000009', :A, 'Shakshuka', 2, 10,
   '[{"kind":"section","name":"Sauce"},{"kind":"item","quantity":4,"unit":"","name":"eggs"},{"kind":"item","quantity":1,"unit":"can","name":"tomatoes"},{"kind":"item","quantity":2,"unit":"cloves","name":"garlic"},{"kind":"item","quantity":1,"unit":"tsp","name":"cumin"}]',
   '[{"text":"secret step"}]', 'secret note');
+reset role; -- links are made by the server (share_link_for); seed fixed codes here
 insert into share_links (id, target_type, target_id, owner_id) values
  ('shareAbc123', 'recipe', '10000000-0000-0000-0000-000000000009', :A),
  ('shareOff4567', 'recipe', '10000000-0000-0000-0000-000000000009', :A);
+set role authenticated;
 update share_links set active = false where id = 'shareOff4567';
 reset role;
 set role anon;
@@ -248,6 +250,55 @@ do $$ begin
   if (select count(*) from public.photo_purge_queue) > 0 then raise exception 'FAIL users can read the purge queue'; end if;
   raise notice 'PASS purge queue is server-only';
 exception when insufficient_privilege then raise notice 'PASS purge queue is server-only'; end $$;
+
+-- Share links (RSP-25, RSP-26)
+select pg_temp.as_user(:B);
+insert into recipes (id, owner_id, title, cover_photo) values
+ ('10000000-0000-0000-0000-000000000020', :B, 'Shakshuka', '00000000-0000-0000-0000-00000000000b/10000000-0000-0000-0000-000000000020/p1');
+insert into cookbooks (id, owner_id, name) values ('20000000-0000-0000-0000-000000000020', :B, 'Brunch');
+do $$ begin
+  insert into share_links (id, target_type, target_id, owner_id)
+    values ('forgedlink1', 'recipe', '10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000b');
+  raise exception 'FAIL app inserted a share link directly';
+exception when insufficient_privilege then raise notice 'PASS app cannot insert share links directly'; end $$;
+select set_config('t.rlink', public.share_link_for('recipe', '10000000-0000-0000-0000-000000000020'), false);
+select pg_temp.check(current_setting('t.rlink') ~ '^[A-Za-z0-9_-]{16}$', 'share link code is 16 url-safe characters');
+select pg_temp.check(public.share_link_for('recipe', '10000000-0000-0000-0000-000000000020') = current_setting('t.rlink'), 'sharing again reuses the link');
+do $$ begin
+  perform public.share_link_for('recipe', '10000000-0000-0000-0000-000000000012');
+  raise notice 'PASS owner can share own recipe';
+end $$;
+select pg_temp.as_user(:C);
+do $$ begin
+  perform public.share_link_for('recipe', '10000000-0000-0000-0000-000000000020');
+  raise exception 'FAIL non-owner made a share link';
+exception when insufficient_privilege then raise notice 'PASS only the owner can share a recipe'; end $$;
+select pg_temp.check(not public.can_view_recipe('10000000-0000-0000-0000-000000000020'), 'recipe hidden before opening the link');
+select pg_temp.check(public.open_recipe_link(current_setting('t.rlink')) = '10000000-0000-0000-0000-000000000020', 'opening the link returns the recipe');
+select pg_temp.check((select count(*) from recipes where id = '10000000-0000-0000-0000-000000000020') = 1, 'link holder sees the full recipe');
+select pg_temp.check(public.can_view_photo('00000000-0000-0000-0000-00000000000b/10000000-0000-0000-0000-000000000020/p1_800.jpg'), 'link holder sees its photo');
+insert into saved_recipes (user_id, recipe_id) values (:C, '10000000-0000-0000-0000-000000000020');
+select pg_temp.check((select count(*) from my_library where id = '10000000-0000-0000-0000-000000000020') = 1, 'link holder can save it to their library');
+do $$ begin
+  perform public.open_recipe_link('doesnotexist');
+  raise exception 'FAIL unknown link opened';
+exception when no_data_found then raise notice 'PASS unknown link is not found'; end $$;
+select pg_temp.as_user(:B);
+update share_links set active = false where id = current_setting('t.rlink');
+select pg_temp.as_user(:C);
+select pg_temp.check(not public.can_view_recipe('10000000-0000-0000-0000-000000000020'), 'turning the link off removes access');
+do $$ begin
+  perform public.open_recipe_link(current_setting('t.rlink'));
+  raise exception 'FAIL link that is off opened';
+exception when no_data_found then raise notice 'PASS link that is off is not found'; end $$;
+select pg_temp.as_user(:B);
+select pg_temp.check(public.share_link_for('recipe', '10000000-0000-0000-0000-000000000020') <> current_setting('t.rlink'), 'sharing after turning off makes a new link');
+select set_config('t.clink', public.share_link_for('cookbook', '20000000-0000-0000-0000-000000000020'), false);
+select pg_temp.as_user(:C);
+select pg_temp.check(public.join_cookbook_link(current_setting('t.clink')) = '20000000-0000-0000-0000-000000000020', 'cookbook link joins the cookbook');
+select pg_temp.check(public.cookbook_role_of('20000000-0000-0000-0000-000000000020', :C) = 'viewer', 'joined as a viewer');
+select pg_temp.check(public.join_cookbook_link(current_setting('t.clink')) = '20000000-0000-0000-0000-000000000020', 'joining twice is fine');
+select pg_temp.check((select count(*) from cookbook_members where cookbook_id = '20000000-0000-0000-0000-000000000020') = 2, 'no duplicate membership');
 
 reset role;
 -- Account deletion cascades everything

@@ -161,3 +161,21 @@ export async function restoreRecipe(id: string) {
 /** Days left before a deleted recipe is purged. */
 export const daysLeft = (deletedAt: string, now = Date.now()) =>
   Math.max(0, 30 - Math.floor((now - new Date(deletedAt).getTime()) / 86_400_000));
+
+/** Whether the signed-in user saved someone else's recipe to their library. */
+export async function isSaved(recipeId: string, userId: string): Promise<boolean> {
+  const { count, error } = await supabase
+    .from('saved_recipes')
+    .select('recipe_id', { count: 'exact', head: true })
+    .eq('recipe_id', recipeId)
+    .eq('user_id', userId);
+  if (error) throw error;
+  return (count ?? 0) > 0;
+}
+
+export async function setSaved(recipeId: string, userId: string, saved: boolean) {
+  const { error } = saved
+    ? await supabase.from('saved_recipes').upsert({ recipe_id: recipeId, user_id: userId }, { onConflict: 'user_id,recipe_id', ignoreDuplicates: true })
+    : await supabase.from('saved_recipes').delete().eq('recipe_id', recipeId).eq('user_id', userId);
+  if (error) throw error;
+}

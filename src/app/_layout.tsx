@@ -94,6 +94,9 @@ function RootNavigator() {
         <Stack.Screen name="cook/[id]" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
       </Stack.Protected>
       <Stack.Screen name="auth/callback" />
+      {/* resepy.com share links. Open in any state: they wait for sign-in when needed. */}
+      <Stack.Screen name="r/[code]" />
+      <Stack.Screen name="c/[code]" />
     </Stack>
   );
 }
