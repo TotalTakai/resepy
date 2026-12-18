@@ -11,6 +11,7 @@ import { Button } from '../../components/Button';
 import { Chip } from '../../components/Chip';
 import { BackIcon } from '../../components/Directional';
 import { IconButton } from '../../components/IconButton';
+import { MoreMenu } from '../../components/MoreMenu';
 import { RecipePhoto } from '../../components/RecipePhoto';
 import { useDeleteRecipe, useDuplicateRecipe, useIsSaved, useRecipe, useSetSaved } from '../../hooks/useRecipes';
 import { formatDate, formatNumber } from '../../i18n';
@@ -90,14 +91,14 @@ export default function RecipeView() {
           {isOwner ? (
             <View style={styles.actions}>
               <IconButton icon={<Share2 size={20} color={colors.ink} strokeWidth={2} />} label={t('recipe.share')} onPress={share} floating />
-              <IconButton icon={<Copy size={20} color={colors.ink} strokeWidth={2} />} label={t('recipe.duplicate')} onPress={duplicate} floating />
-              <IconButton
-                icon={<Pencil size={20} color={colors.ink} strokeWidth={2} />}
-                label={t('common.edit')}
-                onPress={() => router.push({ pathname: '/editor', params: { id: recipe.id } })}
+              <MoreMenu
                 floating
+                items={[
+                  { label: t('common.edit'), icon: <Pencil size={20} color={colors.ink} strokeWidth={2} />, onPress: () => router.push({ pathname: '/editor', params: { id: recipe.id } }) },
+                  { label: t('recipe.duplicate'), icon: <Copy size={20} color={colors.ink} strokeWidth={2} />, onPress: duplicate },
+                  { label: t('common.delete'), icon: <Trash2 size={20} color={colors.chili600} strokeWidth={2} />, onPress: confirmDelete, destructive: true },
+                ]}
               />
-              <IconButton icon={<Trash2 size={20} color={colors.chili600} strokeWidth={2} />} label={t('common.delete')} onPress={confirmDelete} floating />
             </View>
           ) : (
             <IconButton

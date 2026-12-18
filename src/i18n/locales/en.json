@@ -16,7 +16,9 @@
     "minutes_one": "{{count}} min",
     "minutes_other": "{{count}} min",
     "servings_one": "{{count}} serving",
-    "servings_other": "{{count}} servings"
+    "servings_other": "{{count}} servings",
+    "moreOptions": "More options",
+    "close": "Close"
   },
   "tabs": {
     "home": "Home",
