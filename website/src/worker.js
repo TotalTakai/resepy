@@ -33,7 +33,8 @@ export async function fetchPreview(env, code, countOpen = true) {
     },
     body: JSON.stringify({ code, count_open: countOpen }),
   });
-  if (!res.ok) throw new Error(`share_preview ${res.status}`);
+  // Include Supabase's reason (for example a missing function) so it shows in the Cloudflare logs.
+  if (!res.ok) throw new Error(`share_preview ${res.status}: ${(await res.text()).slice(0, 300)}`);
   return res.json();
 }
 
