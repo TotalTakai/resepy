@@ -12,5 +12,5 @@ export const config = {
   operatorName: 'Nir Yanay',
   operatorEmail: 'contact@resepy.com',
   operatorCountry: 'Israel',
-  legalUpdated: '2026-12-15',
+  legalUpdated: '2026-12-19',
 };

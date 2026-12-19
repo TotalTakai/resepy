@@ -27,8 +27,6 @@ export const privacy = () =>
       <tr><td>Social activity</td><td>People you follow, recipes you send or receive, people you block, and reports you make.</td><td>To run sharing, the Inbox, following and safety features.</td></tr>
       <tr><td>Settings</td><td>Language, measurement units and default recipe visibility.</td><td>To show the app the way you set it up.</td></tr>
       <tr><td>Device information</td><td>A push notification token, device model, operating system and app version.</td><td>To send the notifications you allow (such as cooking timers and received recipes) and to fix problems.</td></tr>
-      <tr><td>Crash reports and usage</td><td>Technical details when the app crashes, and which screens and features are used.</td><td>To fix bugs and understand which features help. These are not used for advertising.</td></tr>
-      <tr><td>Subscription status</td><td>Whether you have Resepy Plus, and when it renews or ends.</td><td>To unlock Plus features. Payments are handled by Apple or Google; we never see your card details.</td></tr>
       <tr><td>Smart import content</td><td>Links and photos you send to smart import, and the source of each imported recipe (the website, link or book it came from).</td><td>To turn them into a recipe for you, and to credit the original author wherever the recipe is shown.</td></tr>
       <tr><td>Reports and copyright notices</td><td>Reports you make or receive, copyright notices and replies to them, including the names and contact details in them, and what we decided.</td><td>To keep Resepy safe, handle complaints fairly and meet our legal duties.</td></tr>
     </tbody>
@@ -49,11 +47,9 @@ export const privacy = () =>
     <thead><tr><th>Provider</th><th>What they do for us</th></tr></thead>
     <tbody>
       <tr><td>Supabase</td><td>Hosts our database, sign-in and photo storage.</td></tr>
-      <tr><td>Google and Apple</td><td>Sign-in (if you choose it), push notifications, and app store subscriptions.</td></tr>
+      <tr><td>Google and Apple</td><td>Sign-in (if you choose it) and push notifications.</td></tr>
       <tr><td>Expo</td><td>Delivers app updates and push notifications.</td></tr>
-      <tr><td>RevenueCat</td><td>Keeps track of Resepy Plus subscriptions across your devices.</td></tr>
       <tr><td>Anthropic</td><td>Reads the link or photo you send to smart import and returns a structured recipe. It does not use this content to train its models.</td></tr>
-      <tr><td>Sentry and PostHog</td><td>Crash reports and product analytics.</td></tr>
       <tr><td>Cloudflare</td><td>Hosts resepy.com and protects it from abuse.</td></tr>
     </tbody>
   </table>
@@ -67,7 +63,6 @@ export const privacy = () =>
     <li>Your account and recipes are kept until you delete them.</li>
     <li>Recipes you delete go to Recently deleted for 30 days, then they're removed for good.</li>
     <li>When you delete your account, your profile, recipes, cookbooks and photos are deleted right away. Copies in our encrypted backups are overwritten within 7 days.</li>
-    <li>Crash reports and analytics are kept for up to 12 months.</li>
     <li>Reports and copyright notices are kept for up to 3 years after they're closed, so we can deal with repeated problems and legal claims.</li>
     <li>If someone saved one of your public recipes before you deleted it, they keep their own copy, as the app explains when you make a recipe private.</li>
   </ul>
